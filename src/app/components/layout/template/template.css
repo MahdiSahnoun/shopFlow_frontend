@@ -1,0 +1,184 @@
+.layout-shell {
+  height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(255, 69, 0, 0.08), transparent 24%),
+    radial-gradient(circle at bottom left, rgba(45, 104, 196, 0.08), transparent 26%),
+    var(--shop-background);
+}
+
+.app-sidenav {
+  width: 286px;
+  background-color: #2D68C4 !important;
+  border-right: none;
+  box-shadow: 16px 0 40px rgba(15, 23, 42, 0.16);
+}
+
+.brand-toolbar {
+  height: 84px !important;
+  background-color: #2D68C4 !important;
+  color: #ffffff !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-toolbar mat-icon {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.brand-toolbar span {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.mat-nav-list {
+  padding: 18px 0 !important;
+}
+
+.mat-nav-list a {
+  margin: 6px 14px;
+  border-radius: 16px !important;
+  height: 54px !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer;
+}
+
+/* Hover state */
+.mat-nav-list a:hover {
+  color: #FFFFFF !important;
+  background-color: #FF4500 !important;
+  border-left: none !important;
+  border-radius: 8px !important;
+  padding-left: 14px !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.mat-nav-list a:hover mat-icon {
+  color: #FFFFFF !important;
+  fill: #FFFFFF !important;
+}
+
+.mat-nav-list a:hover span {
+  color: #FFFFFF !important;
+}
+
+/* Active/current page state */
+.mat-nav-list a.active-link {
+  color: #FFFFFF !important;
+  background-color: #FF4500 !important;
+  border-left: none !important;
+  border-radius: 8px !important;
+  padding-left: 14px !important;
+}
+
+.mat-nav-list a.active-link mat-icon {
+  color: #FFFFFF !important;
+  fill: #FFFFFF !important;
+}
+
+.mat-nav-list a.active-link span {
+  color: #FFFFFF !important;
+}
+
+.top-toolbar {
+  height: 74px !important;
+  border-bottom: 1px solid var(--shop-border);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+  background-color: #2D68C4 !important;
+  color: #FFFFFF !important;
+}
+
+.toolbar-title {
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, rgba(45, 104, 196, 0.08), rgba(255, 69, 0, 0.08));
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid rgba(45, 104, 196, 0.14);
+  transition: var(--shop-transition);
+}
+
+.user-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(45, 104, 196, 0.26);
+  box-shadow: 0 8px 18px rgba(45, 104, 196, 0.12);
+}
+
+.avatar-placeholder {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, var(--shop-primary), #3d7be2);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 10px 18px rgba(45, 104, 196, 0.24);
+}
+
+.toolbar-button {
+  margin: 0 8px;
+  color: #FFFFFF;
+  transition: color 0.2s ease;
+}
+
+.toolbar-button:hover {
+  color: #FF4500;
+}
+
+/* Cart Badge Styles */
+.cart-container {
+  position: relative !important;
+}
+
+.cart-badge {
+  background-color: #FF4500 !important;
+  color: #FFFFFF !important;
+  font-size: 11px !important;
+  font-weight: bold !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 999 !important;
+  border: 2px solid #2D68C4 !important;
+}
+
+.content {
+  padding: 32px;
+  min-height: calc(100vh - 74px);
+}
+
+@media (max-width: 960px) {
+  .content {
+    padding: 20px;
+  }
+
+  .app-sidenav {
+    width: 260px;
+  }
+}

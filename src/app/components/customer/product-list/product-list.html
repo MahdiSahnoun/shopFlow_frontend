@@ -1,0 +1,80 @@
+<div class="shop-container">
+  <div class="shop-header">
+    <h1>Premium Collection</h1>
+    <p>Curated selection of high-quality products with a cleaner, more premium shopping experience.</p>
+  </div>
+
+  <div class="filters-bar-wrapper">
+    <div class="filters-inner">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Search products...</mat-label>
+        <input matInput [(ngModel)]="searchQuery" (keyup.enter)="onSearch()">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="category-field">
+        <mat-icon matPrefix>category</mat-icon>
+        <mat-label>Category</mat-label>
+        <mat-select [(ngModel)]="selectedCategoryId" (selectionChange)="onCategoryChange()">
+          <mat-option [value]="null">All Collections</mat-option>
+          <mat-option *ngFor="let cat of categories" [value]="cat.id">
+            {{ cat.nom }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="category-field" *ngIf="availableSubCategories.length > 0">
+        <mat-icon matPrefix>subdirectory_arrow_right</mat-icon>
+        <mat-label>Sub-category</mat-label>
+        <mat-select [(ngModel)]="selectedSubCategoryId" (selectionChange)="onSubCategoryChange()">
+          <mat-option [value]="null">All {{ getSelectedCategoryName() }}</mat-option>
+          <mat-option *ngFor="let sub of availableSubCategories" [value]="sub.id">
+            {{ sub.nom }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="product-grid">
+    <div *ngFor="let product of products" class="product-item">
+      <mat-card class="product-card">
+        <div class="image-wrapper">
+          <img [src]="product.images || 'https://via.placeholder.com/400'" class="product-image" alt="{{ product.nom }}">
+          <div class="promo-badge" *ngIf="product.prixPromo">
+            <mat-icon>local_offer</mat-icon>
+            SALE
+          </div>
+        </div>
+        
+        <div class="card-content">
+          <h3 class="product-name">{{ product.nom }}</h3>
+          <p class="product-desc">{{ product.description }}</p>
+          
+          <div class="price-section">
+            <span class="current-price">{{ (product.prixPromo || product.prix) | currency }}</span>
+            <span class="old-price" *ngIf="product.prixPromo">{{ product.prix | currency }}</span>
+          </div>
+
+          <div class="stock-info">
+            <div class="stock-label">
+              <mat-icon class="stock-icon">inventory_2</mat-icon>
+              {{ product.stock > 0 ? product.stock + ' in stock' : 'Out of stock' }}
+            </div>
+            <mat-progress-bar mode="determinate" [value]="(product.stock / 50) * 100" [color]="product.stock < 5 ? 'warn' : 'primary'"></mat-progress-bar>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button mat-flat-button color="primary" class="add-btn" (click)="addToCart(product)" [disabled]="product.stock <= 0">
+            <mat-icon>add_shopping_cart</mat-icon>
+            Add to Cart
+          </button>
+          <button mat-stroked-button color="primary" class="details-btn" title="View Details">
+            <mat-icon>visibility</mat-icon>
+          </button>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div>

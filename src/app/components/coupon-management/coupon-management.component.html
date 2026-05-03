@@ -1,0 +1,254 @@
+<div class="coupon-management-container">
+  <!-- Header -->
+  <div class="management-header">
+    <h1><mat-icon>confirmation_number</mat-icon> Gestion des Coupons</h1>
+    <button class="btn btn-primary" (click)="showCreateForm()" *ngIf="!showForm">
+      <mat-icon>add</mat-icon>
+      Créer un coupon
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="message" [ngClass]="'alert-' + messageType" class="alert" role="alert">
+    {{ message }}
+  </div>
+
+  <!-- Formulaire de création/édition -->
+  <div *ngIf="showForm" class="form-section">
+    <div class="form-header">
+      <h3>{{ isEditing ? 'Modifier le coupon' : 'Créer un nouveau coupon' }}</h3>
+    </div>
+
+    <form [formGroup]="couponForm" (ngSubmit)="saveCoupon()" class="coupon-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="code">Code du coupon *</label>
+          <input
+            type="text"
+            id="code"
+            formControlName="code"
+            class="form-control"
+            placeholder="Ex: SAVE10"
+            [disabled]="isEditing"
+          />
+          <small class="form-error" *ngIf="couponForm.get('code')?.invalid && couponForm.get('code')?.touched">
+            Code obligatoire (3-50 caractères)
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="scope">Portée *</label>
+          <select id="scope" formControlName="scope" class="form-control">
+            <option value="GLOBAL">Global</option>
+            <option value="SELLER">Vendeur</option>
+            <option value="PRODUCT">Produit</option>
+            <option value="CATEGORY">Catégorie</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="description">Description *</label>
+          <textarea
+            id="description"
+            formControlName="description"
+            class="form-control"
+            rows="3"
+            placeholder="Décrivez cette offre..."
+          ></textarea>
+          <small class="form-error" *ngIf="couponForm.get('description')?.invalid && couponForm.get('description')?.touched">
+            Description obligatoire
+          </small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="discountType">Type de réduction *</label>
+          <select id="discountType" formControlName="discountType" class="form-control">
+            <option value="">-- Sélectionner --</option>
+            <option value="PERCENTAGE">% Pourcentage</option>
+            <option value="FIXED">Montant fixe</option>
+          </select>
+          <small class="form-error" *ngIf="couponForm.get('discountType')?.invalid && couponForm.get('discountType')?.touched">
+            Type obligatoire
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="value">Montant/Pourcentage *</label>
+          <input
+            type="number"
+            id="value"
+            formControlName="value"
+            class="form-control"
+            placeholder="10"
+            step="0.01"
+          />
+          <small class="form-error" *ngIf="couponForm.get('value')?.invalid && couponForm.get('value')?.touched">
+            Montant obligatoire (> 0)
+          </small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="minOrderAmount">Montant minimum</label>
+          <input
+            type="number"
+            id="minOrderAmount"
+            formControlName="minOrderAmount"
+            class="form-control"
+            placeholder="0"
+            step="0.01"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="maxUsage">Nombre d'utilisations max</label>
+          <input
+            type="number"
+            id="maxUsage"
+            formControlName="maxUsage"
+            class="form-control"
+            placeholder="Illimité"
+          />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="startDate">Date de début *</label>
+          <input
+            type="datetime-local"
+            id="startDate"
+            formControlName="startDate"
+            class="form-control"
+          />
+          <small class="form-error" *ngIf="couponForm.get('startDate')?.invalid && couponForm.get('startDate')?.touched">
+            Date obligatoire
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">Date de fin *</label>
+          <input
+            type="datetime-local"
+            id="endDate"
+            formControlName="endDate"
+            class="form-control"
+          />
+          <small class="form-error" *ngIf="couponForm.get('endDate')?.invalid && couponForm.get('endDate')?.touched">
+            Date obligatoire
+          </small>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="couponForm.invalid">
+          <mat-icon>save</mat-icon>
+          {{ isEditing ? 'Mettre à jour' : 'Créer' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Liste des coupons -->
+  <div class="coupons-list-section">
+    <h3>Tous les coupons ({{ totalElements }})</h3>
+
+    <div *ngIf="loading" class="loading">
+      <mat-icon>hourglass_top</mat-icon>
+      Chargement des coupons...
+    </div>
+
+    <div *ngIf="!loading && coupons.length === 0" class="no-data">
+      Aucun coupon trouvé
+    </div>
+
+    <div *ngIf="!loading && coupons.length > 0" class="table-responsive">
+      <table class="coupons-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Portée</th>
+            <th>Type</th>
+            <th>Montant</th>
+            <th>Dates</th>
+            <th>Utilisations</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let coupon of coupons" [ngClass]="{ 'inactive-row': !coupon.isActive }">
+            <td class="code-cell">
+              <strong>{{ coupon.code }}</strong>
+            </td>
+            <td>{{ getScopeLabel(coupon.scope) }}</td>
+            <td>{{ getDiscountTypeLabel(coupon.discountType) }}</td>
+            <td>
+              <span *ngIf="coupon.discountType === 'PERCENTAGE'">{{ coupon.value }}%</span>
+              <span *ngIf="coupon.discountType === 'FIXED'">{{ coupon.value | currency }}</span>
+            </td>
+            <td class="date-cell">
+              <small>{{ coupon.startDate | date: 'short' }}</small>
+              <br />
+              <small>{{ coupon.endDate | date: 'short' }}</small>
+            </td>
+            <td>
+              {{ coupon.currentUsage || 0 }}<span *ngIf="coupon.maxUsage">/ {{ coupon.maxUsage }}</span>
+            </td>
+            <td>
+              <span *ngIf="coupon.isActive" class="badge badge-success">✓ Actif</span>
+              <span *ngIf="!coupon.isActive" class="badge badge-danger">✗ Inactif</span>
+            </td>
+            <td class="actions-cell">
+              <button
+                class="btn btn-sm btn-edit"
+                (click)="editCoupon(coupon)"
+                title="Modifier"
+              >
+                <mat-icon>edit</mat-icon>
+                Modifier
+              </button>
+              <button
+                *ngIf="coupon.isActive"
+                class="btn btn-sm btn-deactivate"
+                (click)="deactivateCoupon(coupon.id)"
+                title="Désactiver"
+              >
+                <mat-icon>pause_circle</mat-icon>
+                Désactiver
+              </button>
+              <button
+                class="btn btn-sm btn-delete"
+                (click)="deleteCoupon(coupon.id)"
+                title="Supprimer"
+              >
+                <mat-icon>delete</mat-icon>
+                Supprimer
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="totalElements > pageSize" class="pagination">
+      <button
+        *ngFor="let page of [1, 2, 3]"
+        [ngClass]="{ 'active': currentPage === page - 1 }"
+        (click)="onPageChange(page - 1)"
+      >
+        {{ page }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,132 @@
+<div class="cart-container">
+  <div class="cart-header">
+    <h1>Shopping Cart</h1>
+    <p class="subtitle">Complete your purchase</p>
+  </div>
+
+  <div *ngIf="cart && cart.items.length > 0; else emptyCart" class="cart-layout">
+    <div class="cart-items-section">
+      <mat-card class="cart-card">
+        <table mat-table [dataSource]="cart.items" class="full-width">
+          <ng-container matColumnDef="product">
+            <th mat-header-cell *matHeaderCellDef>Product</th>
+            <td mat-cell *matCellDef="let item">
+              <div class="product-cell">
+                <img [src]="item.productImages || 'assets/placeholder-product.png'" alt="{{ item.productName }}" class="cart-img">
+                <div class="product-info-cell">
+                  <span class="product-name">{{ item.productName }}</span>
+                  <span class="out-of-stock-label" *ngIf="item.stock === 0">Out of stock</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="price">
+            <th mat-header-cell *matHeaderCellDef>Price</th>
+            <td mat-cell *matCellDef="let item">{{ item.prixUnitaire | currency }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="quantity">
+            <th mat-header-cell *matHeaderCellDef>Quantity</th>
+            <td mat-cell *matCellDef="let item">{{ item.quantite }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef>Total</th>
+            <td mat-cell *matCellDef="let item">{{ (item.prixUnitaire * item.quantite) | currency }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let item">
+              <button mat-icon-button color="warn" (click)="removeItem(item.id)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </mat-card>
+    </div>
+
+    <!-- Order Summary & Payment Mode -->
+    <div class="order-summary-section">
+      <mat-card class="summary-card shadow-elevation">
+        <mat-card-title class="summary-title">Order Summary</mat-card-title>
+        <mat-card-content>
+          
+          <div class="payment-method-box">
+            <h4 class="payment-title">Payment Method</h4>
+            <mat-radio-group [(ngModel)]="paymentMode" class="payment-radio-group">
+              <mat-radio-button value="CASH">
+                <div class="radio-label">
+                  <mat-icon>local_shipping</mat-icon> Cash on Delivery
+                </div>
+              </mat-radio-button>
+              <mat-radio-button value="ONLINE">
+                <div class="radio-label">
+                  <mat-icon>credit_card</mat-icon> Pay Online (Stripe)
+                </div>
+              </mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <div class="coupon-section mt-4">
+            <h4 class="payment-title">Utiliser un Coupon</h4>
+            <div class="flex gap-2">
+              <input type="text" 
+                     class="coupon-input" 
+                     [(ngModel)]="couponCode" 
+                     placeholder="Ex: SAVE10"
+                     (keyup.enter)="applyCoupon()">
+              <button mat-flat-button color="accent" (click)="applyCoupon()" [disabled]="!couponCode">
+                Appliquer
+              </button>
+            </div>
+            <p class="coupon-message" [ngClass]="{'error': !appliedCoupon, 'success': appliedCoupon}" *ngIf="couponMessage">
+              {{ couponMessage }}
+            </p>
+          </div>
+
+          <div class="summary-details">
+            <div class="summary-row">
+              <span class="label">Sous-total</span>
+              <span class="value">{{ getSubtotal() | currency }}</span>
+            </div>
+            <div class="summary-row" *ngIf="discountAmount > 0" style="background-color: #f0f8ff; padding: 10px;">
+              <span class="label text-success" style="color: #0d652d; font-weight: bold;">Réduction</span>
+              <span class="value text-success" style="color: #0d652d; font-weight: bold;">-{{ discountAmount | currency }}</span>
+            </div>
+            <div class="summary-row grand-total">
+              <span class="label">Total Final</span>
+              <span class="value">{{ getTotal() | currency }}</span>
+            </div>
+          </div>
+
+          <button mat-raised-button color="primary" 
+                  class="checkout-main-btn w-100" 
+                  [disabled]="loading" 
+                  (click)="checkout()">
+            <mat-icon *ngIf="!loading">check_circle</mat-icon>
+            {{ loading ? 'Processing...' : (paymentMode === 'ONLINE' ? 'Pay & Order' : 'Confirm Order') }}
+          </button>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <ng-template #emptyCart>
+    <div class="empty-state-card text-center py-5">
+      <div class="empty-cart-icon">
+        <mat-icon>shopping_cart</mat-icon>
+      </div>
+      <h2>Your cart is empty!</h2>
+      <p class="text-muted">Looks like you haven't added anything to your cart yet.</p>
+      <button mat-flat-button color="primary" routerLink="/products" class="mt-3">
+        Continue Shopping
+      </button>
+    </div>
+  </ng-template>
+</div>

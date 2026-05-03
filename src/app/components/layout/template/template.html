@@ -1,0 +1,78 @@
+<mat-sidenav-container class="layout-shell">
+  <mat-sidenav #drawer class="app-sidenav" fixedInViewport="true" mode="side" [opened]="true">
+    <mat-toolbar color="primary" class="brand-toolbar">
+      <mat-icon>shopping_cart</mat-icon>
+      <span>ShopFlow</span>
+    </mat-toolbar>
+
+    <mat-nav-list>
+      <a mat-list-item routerLink="/portal/dashboard" routerLinkActive="active-link"><mat-icon>dashboard</mat-icon><span>Dashboard</span></a>
+      
+      <!-- Customer Links -->
+      <ng-container *ngIf="isCustomer()">
+        <a mat-list-item routerLink="/portal/products" routerLinkActive="active-link"><mat-icon>store</mat-icon><span>Shop</span></a>
+        <a mat-list-item routerLink="/portal/orders" routerLinkActive="active-link"><mat-icon>list_alt</mat-icon><span>My Orders</span></a>
+      </ng-container>
+
+      <!-- Seller Links -->
+      <ng-container *ngIf="isSeller()">
+        <a mat-list-item routerLink="/portal/seller/products" routerLinkActive="active-link"><mat-icon>inventory_2</mat-icon><span>My Products</span></a>
+        <a mat-list-item routerLink="/portal/seller/orders" routerLinkActive="active-link"><mat-icon>local_shipping</mat-icon><span>Manage Orders</span></a>
+      </ng-container>
+
+      <!-- Admin Links -->
+      <ng-container *ngIf="isAdmin()">
+        <a mat-list-item routerLink="/portal/admin/categories" routerLinkActive="active-link"><mat-icon>category</mat-icon><span>Categories</span></a>
+        <a mat-list-item routerLink="/portal/admin/coupons" routerLinkActive="active-link"><mat-icon>confirmation_number</mat-icon><span>Coupons</span></a>
+        <a mat-list-item routerLink="/portal/admin/orders" routerLinkActive="active-link"><mat-icon>assessment</mat-icon><span>All Orders</span></a>
+      </ng-container>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar color="primary" class="top-toolbar">
+      <button mat-icon-button (click)="drawer.toggle()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="toolbar-title">ShopFlow Portal</span>
+
+      <span class="spacer"></span>
+
+      <!-- Cart Icon in Navbar -->
+      <button *ngIf="isCustomer()" mat-icon-button routerLink="/portal/cart" class="toolbar-button cart-container" title="My Cart">
+        <mat-icon>shopping_cart</mat-icon>
+        <span class="cart-badge" *ngIf="(cartCount$ | async) ?? 0 > 0">
+          {{ cartCount$ | async }}
+        </span>
+      </button>
+
+      <button [matMenuTriggerFor]="userMenu" mat-button class="toolbar-button">
+        <div class="user-chip">
+          <span class="avatar-placeholder">{{ user()?.prenom?.[0] || 'U' }}</span>
+          <span>{{ user()?.prenom }} {{ user()?.nom }}</span>
+          <mat-icon>keyboard_arrow_down</mat-icon>
+        </div>
+      </button>
+
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item routerLink="/portal/profile">
+          <mat-icon>person</mat-icon>
+          <span>My Profile</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon>account_circle</mat-icon>
+          <span>{{ user()?.role }}</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>exit_to_app</mat-icon>
+          <span>Logout</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

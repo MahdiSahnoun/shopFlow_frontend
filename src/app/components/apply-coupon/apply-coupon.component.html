@@ -1,0 +1,65 @@
+<div class="coupon-container">
+  <!-- Header -->
+  <div class="coupon-header">
+    <h3>🎁 Code de Réduction</h3>
+  </div>
+
+  <!-- Message d'erreur/succès -->
+  <div *ngIf="message" [ngClass]="'alert alert-' + messageType" class="alert-message" role="alert">
+    {{ message }}
+  </div>
+
+  <!-- Formulaire de coupon -->
+  <form [formGroup]="couponForm" (ngSubmit)="applyCoupon()" class="coupon-form">
+    <div class="input-group">
+      <input
+        type="text"
+        class="coupon-input"
+        placeholder="Entrez votre code de réduction"
+        formControlName="code"
+        [disabled]="loading || couponApplied$"
+        maxlength="50"
+      />
+      <button
+        type="submit"
+        class="btn btn-apply"
+        [disabled]="loading || couponForm.invalid || couponApplied$"
+      >
+        <span *ngIf="!loading && !couponApplied$">Appliquer</span>
+        <span *ngIf="loading">⏳ Vérification...</span>
+        <span *ngIf="couponApplied$ && validationResponse?.isValid">✓ Appliqué</span>
+      </button>
+    </div>
+
+    <!-- Validation messages -->
+    <div *ngIf="couponForm.get('code')?.invalid && couponForm.get('code')?.touched" class="form-error">
+      <small *ngIf="couponForm.get('code')?.hasError('required')">Le code est obligatoire</small>
+      <small *ngIf="couponForm.get('code')?.hasError('minlength')">Le code doit contenir au moins 3 caractères</small>
+    </div>
+  </form>
+
+  <!-- Détails du coupon appliqué -->
+  <div *ngIf="validationResponse && validationResponse.isValid" class="coupon-applied-details">
+    <hr />
+    <div class="discount-info">
+      <div class="discount-row">
+        <span class="discount-label">Réduction appliquée:</span>
+        <span class="discount-value">-{{ getDiscountAmount() | currency }}</span>
+      </div>
+      <div class="discount-row highlight">
+        <span class="discount-label"><strong>Total après réduction:</strong></span>
+        <span class="discount-value"><strong>{{ getFinalTotal() | currency }}</strong></span>
+      </div>
+    </div>
+
+    <!-- Bouton pour réinitialiser -->
+    <button type="button" class="btn btn-reset" (click)="resetCoupon()" [disabled]="loading">
+      Retirer le coupon
+    </button>
+  </div>
+
+  <!-- Coupon Code Display -->
+  <div *ngIf="couponApplied$ && validationResponse?.coupon" class="coupon-code-badge">
+    <span class="code-badge">{{ validationResponse.coupon.code }}</span>
+  </div>
+</div>

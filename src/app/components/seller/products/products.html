@@ -1,0 +1,62 @@
+<div class="seller-container">
+  <div class="header">
+    <h1>My Products</h1>
+    <button mat-raised-button color="primary" (click)="openAddDialog()">
+      <mat-icon>add</mat-icon>
+      Add New Product
+    </button>
+  </div>
+
+  <div class="product-grid" *ngIf="products.length > 0; else noData">
+    <mat-card class="product-card" *ngFor="let p of products">
+      <div class="card-image">
+        <img mat-card-image [src]="p.images || 'assets/placeholder-product.png'" alt="{{ p.nom }}">
+        <span class="badge" [class.active]="p.actif" [class.inactive]="!p.actif">
+          <mat-icon>{{ p.actif ? 'check_circle' : 'pause_circle' }}</mat-icon>
+          {{ p.actif ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+
+      <mat-card-content>
+        <h3 class="product-name">{{ p.nom }}</h3>
+        <p class="product-description">{{ p.description }}</p>
+        
+        <div class="product-info">
+          <div class="price-container">
+            <span class="price" [class.has-promo]="p.prixPromo">
+              {{ p.prix | currency }}
+            </span>
+            <span class="promo-price" *ngIf="p.prixPromo">
+              {{ p.prixPromo | currency }}
+            </span>
+          </div>
+          <div class="stock-info" [class.out-of-stock]="p.stock === 0">
+            <mat-icon>{{ p.stock === 0 ? 'error_outline' : 'inventory_2' }}</mat-icon>
+            <span>{{ p.stock === 0 ? 'Rupture de stock' : 'Stock: ' + p.stock }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-icon-button color="primary" matTooltip="Edit" (click)="openEditDialog(p)">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" matTooltip="Delete" (click)="deleteProduct(p.id!)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <ng-template #noData>
+    <mat-card class="no-data-card">
+      <mat-card-content>
+        <mat-icon>inventory_2</mat-icon>
+        <p>You haven't added any products yet.</p>
+        <button mat-stroked-button color="primary" (click)="openAddDialog()">
+          Start by adding your first product
+        </button>
+      </mat-card-content>
+    </mat-card>
+  </ng-template>
+</div>

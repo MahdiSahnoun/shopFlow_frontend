@@ -1,0 +1,130 @@
+<div class="profile-container">
+  <div class="profile-header">
+    <h1>My Profile</h1>
+    <p>Manage your personal information and addresses</p>
+  </div>
+
+  <div class="profile-grid" *ngIf="user">
+    <!-- User Information Card -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <div mat-card-avatar class="user-avatar">
+          <mat-icon>person</mat-icon>
+        </div>
+        <mat-card-title>{{ user.prenom }} {{ user.nom }}</mat-card-title>
+        <mat-card-subtitle>{{ getRoleLabel(user.role) }}</mat-card-subtitle>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <mat-divider></mat-divider>
+        
+        <!-- View Mode -->
+        <ng-container *ngIf="!isEditing">
+          <div class="info-item">
+            <mat-icon>email</mat-icon>
+            <div class="info-content">
+              <span class="label">Email Address</span>
+              <span class="value">{{ user.email }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>calendar_today</mat-icon>
+            <div class="info-content">
+              <span class="label">Member Since</span>
+              <span class="value">{{ user.dateCreation | date:'mediumDate' }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon [class.active-state]="user.actif" [class.inactive-state]="!user.actif">
+              {{ user.actif ? 'check_circle' : 'error' }}
+            </mat-icon>
+            <div class="info-content">
+              <span class="label">Account Status</span>
+              <span class="value">{{ user.actif ? 'Active' : 'Inactive' }}</span>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Edit Mode -->
+        <form [formGroup]="profileForm" *ngIf="isEditing" class="edit-form">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>First Name</mat-label>
+            <input matInput formControlName="prenom" placeholder="First Name">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Last Name</mat-label>
+            <input matInput formControlName="nom" placeholder="Last Name">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" placeholder="Email" type="email">
+          </mat-form-field>
+        </form>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <ng-container *ngIf="!isEditing">
+          <button mat-button color="primary" (click)="toggleEdit()">
+            <mat-icon>edit</mat-icon> Edit Profile
+          </button>
+        </ng-container>
+        <ng-container *ngIf="isEditing">
+          <button mat-raised-button color="primary" (click)="saveProfile()" [disabled]="profileForm.invalid || loading">
+            <mat-icon>save</mat-icon> Save Changes
+          </button>
+          <button mat-button (click)="toggleEdit()" [disabled]="loading">
+            Cancel
+          </button>
+        </ng-container>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Address Section -->
+    <div class="address-section">
+      <div class="section-header">
+        <h2>My Addresses</h2>
+        <button mat-flat-button color="primary">
+          <mat-icon>add</mat-icon> Add New Address
+        </button>
+      </div>
+
+      <div class="address-list">
+        <div *ngIf="loading" class="loading-spinner">
+          <p>Loading addresses...</p>
+        </div>
+
+        <div *ngIf="!loading && addresses.length === 0" class="no-address">
+          <mat-icon>home_off</mat-icon>
+          <p>No addresses found. Add one to start shopping!</p>
+        </div>
+
+        <mat-card class="address-card" *ngFor="let address of addresses">
+          <mat-card-content>
+            <div class="address-badge" *ngIf="address.principal">
+              <mat-icon>star</mat-icon> Primary
+            </div>
+            <div class="address-details">
+              <p class="street">{{ address.rue }}</p>
+              <p class="location">{{ address.ville }}, {{ address.codePostal }}</p>
+              <p class="country">{{ address.pays }}</p>
+            </div>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button color="primary">Edit</button>
+            <button mat-button color="warn" *ngIf="!address.principal" (click)="deleteAddress(address.id!)">Delete</button>
+            <button mat-button *ngIf="!address.principal" (click)="setAsPrimary(address)">Set as Primary</button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!user && !loading" class="error-state">
+    <mat-icon color="warn">error</mat-icon>
+    <p>User information not found. Please try logging in again.</p>
+  </div>
+</div>

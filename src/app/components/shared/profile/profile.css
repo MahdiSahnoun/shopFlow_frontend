@@ -1,0 +1,180 @@
+.profile-container {
+  padding: 0;
+  max-width: 1280px;
+}
+
+.profile-header {
+  margin-bottom: 32px;
+}
+
+.profile-header h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  color: var(--shop-text);
+  letter-spacing: -0.04em;
+}
+
+.profile-header p {
+  color: var(--shop-text-muted);
+  font-size: 1.05rem;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 420px) 1fr;
+  gap: 28px;
+}
+
+@media (max-width: 1100px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info-card {
+  padding: 8px;
+  background: white !important;
+}
+
+.user-avatar {
+  background: linear-gradient(135deg, var(--shop-primary), #3d7be2) !important;
+  color: white !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px !important;
+  height: 56px !important;
+}
+
+.mat-mdc-card-title {
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  color: var(--shop-text) !important;
+}
+
+.mat-mdc-card-subtitle {
+  color: var(--shop-primary) !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.8rem !important;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  padding: 20px 0;
+}
+
+.info-item mat-icon {
+  margin-right: 20px;
+  color: var(--shop-primary);
+  background: var(--shop-primary-soft);
+  padding: 10px;
+  border-radius: 12px;
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.info-content .label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-content .value {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--shop-text);
+}
+
+.edit-form {
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.address-section {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-header h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--shop-text);
+  margin: 0;
+}
+
+.address-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+}
+
+.address-card {
+  position: relative;
+  background: white !important;
+  border: 1px solid var(--shop-border) !important;
+  transition: all 0.3s ease !important;
+}
+
+.address-card:hover {
+  border-color: rgba(45, 104, 196, 0.22) !important;
+}
+
+.address-badge {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, var(--shop-primary), #3d7be2);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.address-details {
+  padding: 12px 0;
+}
+
+.address-details .street {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--shop-text);
+}
+
+.address-details .location,
+.address-details .country {
+  color: var(--shop-text-muted);
+  font-size: 1rem;
+  margin-top: 4px;
+}
+
+.mat-mdc-card-actions {
+  padding: 16px 24px !important;
+  gap: 12px;
+}
+
+.active-state {
+  color: #16a34a !important;
+}
+
+.inactive-state {
+  color: #dc2626 !important;
+}

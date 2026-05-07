@@ -169,6 +169,11 @@
 .mat-mdc-card-actions {
   padding: 16px 24px !important;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mat-mdc-card-actions button mat-icon {
+  margin-right: 4px;
 }
 
 .active-state {

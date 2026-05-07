@@ -205,8 +205,12 @@ export class CouponService {
   private apiUrl = 'http://localhost:8082/api/coupons';
   constructor(private http: HttpClient) {}
   getCoupons(): Observable<any[]> { 
-    return this.http.get<PageResponse<any>>(this.apiUrl).pipe(
-      map(response => response.content)
+    return this.http.get<any>(this.apiUrl).pipe(
+      map(response => {
+        if (response && response.content) return response.content;
+        if (Array.isArray(response)) return response;
+        return [];
+      })
     ); 
   }
   createCoupon(coupon: any): Observable<any> { return this.http.post<any>(this.apiUrl, coupon); }
@@ -219,6 +223,6 @@ export class DashboardService {
   private api = 'http://localhost:8082/api/dashboard';
   constructor(private http: HttpClient) {}
   getAdminStats(): Observable<any> { return this.http.get<any>(`${this.api}/admin`); }
-  getSellerStats(): Observable<any> { return this.http.get<any>(`${this.api}/seller`); }
-  getCustomerStats(): Observable<any> { return this.http.get<any>(`${this.api}/customer`); }
+  getSellerStats(sellerId: number): Observable<any> { return this.http.get<any>(`${this.api}/seller?sellerId=${sellerId}`); }
+  getCustomerStats(customerId: number): Observable<any> { return this.http.get<any>(`${this.api}/customer?customerId=${customerId}`); }
 }

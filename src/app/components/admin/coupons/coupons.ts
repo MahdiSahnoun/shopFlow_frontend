@@ -92,7 +92,10 @@ export class Coupons implements OnInit {
   }
 
   loadCoupons() {
-    this.couponService.getCoupons().subscribe((c: any) => this.coupons = c);
+    this.couponService.getCoupons().subscribe({
+      next: (c: any) => this.coupons = c,
+      error: (err) => console.error('Error loading coupons:', err)
+    });
   }
 
   openAddDialog() {
@@ -106,7 +109,10 @@ export class Coupons implements OnInit {
           createdBy: user?.id || 1,
           createdByRole: user?.role || 'ADMIN'
         };
-        this.couponService.createCoupon(payload).subscribe(() => this.loadCoupons());
+        this.couponService.createCoupon(payload).subscribe({
+          next: () => this.loadCoupons(),
+          error: (err) => alert('Error creating coupon: ' + (err.error?.message || err.message))
+        });
       }
     });
   }
@@ -118,14 +124,32 @@ export class Coupons implements OnInit {
     });
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.couponService.updateCoupon(coupon.id, result).subscribe(() => this.loadCoupons());
+        this.couponService.updateCoupon(coupon.id, result).subscribe({
+          next: () => this.loadCoupons(),
+          error: (err) => alert('Error updating coupon: ' + (err.error?.message || err.message))
+        });
       }
     });
   }
 
   deleteCoupon(id: number) {
+    if (!id) {
+      alert('Cannot delete coupon: Missing ID');
+      return;
+    }
+
     if (confirm('Are you sure you want to delete this coupon?')) {
-      this.couponService.deleteCoupon(id).subscribe(() => this.loadCoupons());
+      this.couponService.deleteCoupon(id).subscribe({
+        next: () => {
+          this.loadCoupons();
+          alert('Coupon deleted successfully');
+        },
+        error: (err) => {
+          console.error('Delete coupon error:', err);
+          const msg = err.error?.message || err.message || 'Unknown error';
+          alert('Error deleting coupon: ' + msg);
+        }
+      });
     }
   }
 }

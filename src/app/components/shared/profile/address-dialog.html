@@ -1,0 +1,29 @@
+<h2 mat-dialog-title>{{ data.address ? 'Edit Address' : 'Add New Address' }}</h2>
+<mat-dialog-content [formGroup]="form">
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Street / Rue</mat-label>
+    <input matInput formControlName="rue" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>City / Ville</mat-label>
+    <input matInput formControlName="ville" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Postal Code</mat-label>
+    <input matInput formControlName="codePostal" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Country / Pays</mat-label>
+    <input matInput formControlName="pays" />
+  </mat-form-field>
+
+  <mat-checkbox formControlName="principal">Set as primary</mat-checkbox>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" [disabled]="loading">Cancel</button>
+  <button mat-raised-button color="primary" (click)="save()" [disabled]="loading">Save</button>
+</mat-dialog-actions>

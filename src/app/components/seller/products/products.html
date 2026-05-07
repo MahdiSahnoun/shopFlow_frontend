@@ -38,10 +38,10 @@
       </mat-card-content>
 
       <mat-card-actions align="end">
-        <button mat-icon-button color="primary" matTooltip="Edit" (click)="openEditDialog(p)">
+        <button mat-icon-button color="primary" matTooltip="Edit" (click)="openEditDialog(p)" [disabled]="!canEdit(p)">
           <mat-icon>edit</mat-icon>
         </button>
-        <button mat-icon-button color="warn" matTooltip="Delete" (click)="deleteProduct(p.id!)">
+        <button mat-icon-button color="warn" matTooltip="Delete" (click)="deleteProduct(p.id!)" [disabled]="!canEdit(p)">
           <mat-icon>delete</mat-icon>
         </button>
       </mat-card-actions>

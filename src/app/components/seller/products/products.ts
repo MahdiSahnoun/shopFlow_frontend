@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatCardModule } from '@angular/material/card';
 import { ProductService } from '../../../services/api.service';
+import { AuthService } from '../../../services/auth.service';
 import { Product } from '../../../models/models';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { ProductForm } from './product-form';
@@ -19,6 +20,7 @@ import { ProductForm } from './product-form';
 })
 export class SellerProducts implements OnInit {
   private productService = inject(ProductService);
+  private authService = inject(AuthService);
   private dialog = inject(MatDialog);
 
   products: Product[] = [];
@@ -29,6 +31,17 @@ export class SellerProducts implements OnInit {
 
   loadProducts() {
     this.productService.getProducts().subscribe(p => this.products = p);
+  }
+
+  canEdit(product: Product): boolean {
+    const user = this.authService.currentUser();
+    if (!user) return false;
+    
+    // Admin can edit everything
+    if (user.role === 'ADMIN') return true;
+    
+    // Seller can only edit their own products
+    return product.sellerId === user.id;
   }
 
   openAddDialog() {
@@ -53,7 +66,15 @@ export class SellerProducts implements OnInit {
   }
 
   deleteProduct(id: number) {
-    const dialogRef = this.dialog.open(ConfirmDialog);
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      data: {
+        title: 'Delete Product',
+        message: 'Are you sure you want to delete this product? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+        color: 'warn'
+      }
+    });
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         this.productService.deleteProduct(id).subscribe(() => this.loadProducts());

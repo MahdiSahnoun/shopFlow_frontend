@@ -1,64 +1,126 @@
-<div class="dashboard-container">
-  <div class="welcome-section">
-    <h1>Welcome back, {{ user()?.prenom }}!</h1>
-    <p>Here's what's happening with your ShopFlow account today.</p>
+<div class="dashboard-container dark-theme no-scroll-view">
+  <div class="welcome-section compact">
+    <h1>Welcome, <span class="accent-text">{{ user()?.prenom }}</span>!</h1>
+    <p>Daily account summary.</p>
   </div>
 
-  <div class="stats-grid">
-    <mat-card class="stat-card">
-      <div class="stat-icon blue-icon">
-        <mat-icon>shopping_bag</mat-icon>
-      </div>
-      <div class="stat-info">
-        <span class="stat-label">Total Orders</span>
-        <span class="stat-value">{{ stats?.totalOrders || 0 }}</span>
-      </div>
-    </mat-card>
-
-    <mat-card class="stat-card">
-      <div class="stat-icon orange-icon">
-        <mat-icon>payments</mat-icon>
-      </div>
-      <div class="stat-info">
-        <span class="stat-label">Total Revenue</span>
-        <span class="stat-value">{{ (stats?.totalRevenue || stats?.totalSpent || 0) | currency }}</span>
-      </div>
-    </mat-card>
-
-    <mat-card class="stat-card">
-      <div class="stat-icon blue-icon">
-        <mat-icon>inventory</mat-icon>
-      </div>
-      <div class="stat-info">
-        <span class="stat-label">Active Items</span>
-        <span class="stat-value">{{ stats?.activeProducts || stats?.cartItemsCount || 0 }}</span>
-      </div>
-    </mat-card>
-
-    <mat-card class="stat-card">
-      <div class="stat-icon orange-icon">
-        <mat-icon>star</mat-icon>
-      </div>
-      <div class="stat-info">
-        <span class="stat-label">Avg Rating</span>
-        <span class="stat-value">{{ stats?.averageRating || 0 }} / 5</span>
-      </div>
-    </mat-card>
-  </div>
-  
-  <div class="recent-activity-section">
-    <mat-card class="activity-card">
-      <mat-card-header class="activity-header">
-        <mat-card-title>Recent Activity</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="empty-activity">
-          <div class="empty-activity-icon">
-            <mat-icon>history</mat-icon>
+  <!-- Charts Grid -->
+  <div class="charts-grid-layout" [ngClass]="user()?.role?.toLowerCase() + '-grid'">
+    
+    <!-- ADMIN City Distribution Charts -->
+    <ng-container *ngIf="user()?.role === 'ADMIN'">
+      <mat-card class="chart-card full-width compact">
+        <div class="card-header-with-badge">
+          <mat-card-title>Customers by City</mat-card-title>
+          <span class="badge-new">NEW</span>
+        </div>
+        <mat-card-content>
+          <div class="chart-container compact">
+            <canvas *ngIf="hasCustomerCityData()" baseChart [data]="customerCityChartData()" [options]="pieChartOptions" [type]="'pie'"></canvas>
+            <div *ngIf="!hasCustomerCityData()" style="padding: 40px; text-align: center; color: #888;">
+              <p>No customer city data available. Ensure customers have registered with their city information.</p>
+            </div>
           </div>
-          <p>No recent activity to show.</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="chart-card full-width compact">
+        <div class="card-header-with-badge">
+          <mat-card-title>Sellers by City</mat-card-title>
+          <span class="badge-new">NEW</span>
+        </div>
+        <mat-card-content>
+          <div class="chart-container compact">
+            <canvas *ngIf="hasSellerCityData()" baseChart [data]="sellerCityChartData()" [options]="pieChartOptions" [type]="'pie'"></canvas>
+            <div *ngIf="!hasSellerCityData()" style="padding: 40px; text-align: center; color: #888;">
+              <p>No seller city data available. Ensure sellers have registered with their city information.</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+
+    <!-- Common Category Charts -->
+    <mat-card class="chart-card compact" *ngIf="user()?.role === 'CUSTOMER'">
+      <div class="card-header-with-badge">
+        <mat-card-title>Orders by Category</mat-card-title>
+        <span class="badge-new">NEW</span>
+      </div>
+      <mat-card-content>
+        <div class="chart-container compact">
+          <canvas *ngIf="hasCategoryData()" baseChart [data]="categoryChartData()" [options]="pieChartOptions" [type]="'doughnut'"></canvas>
+          <div *ngIf="!hasCategoryData()" style="padding: 40px; text-align: center; color: #888;">
+            <p>No category data available. Start shopping to see your stats!</p>
+          </div>
         </div>
       </mat-card-content>
     </mat-card>
+
+    <mat-card class="chart-card compact" *ngIf="user()?.role === 'CUSTOMER'">
+      <div class="card-header-with-badge">
+        <mat-card-title>Orders by Sub-Category</mat-card-title>
+        <span class="badge-new">NEW</span>
+      </div>
+      <mat-card-content>
+        <div class="chart-container compact">
+          <canvas *ngIf="hasSubCategoryData()" baseChart [data]="subCategoryChartData()" [options]="pieChartOptions" [type]="'pie'"></canvas>
+          <div *ngIf="!hasSubCategoryData()" style="padding: 40px; text-align: center; color: #888;">
+            <p>No sub-category data available.</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Monthly Performance Charts -->
+    <mat-card class="chart-card full-width compact" *ngIf="user()?.role === 'CUSTOMER' || user()?.role === 'SELLER'">
+      <div class="card-header-with-badge">
+        <mat-card-title>{{ 
+          user()?.role === 'CUSTOMER' ? 'Monthly Spent' : 
+          'Monthly Orders' 
+        }}</mat-card-title>
+        <span class="badge-new">NEW</span>
+      </div>
+      <mat-card-content>
+        <div class="chart-container area-chart compact">
+          <canvas *ngIf="hasMonthlyData()" baseChart [data]="monthlyChartData()" [options]="chartOptions" [type]="'line'"></canvas>
+          <div *ngIf="!hasMonthlyData()" style="padding: 40px; text-align: center; color: #888;">
+            <p>No monthly activity recorded yet.</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Seller Yearly Profit -->
+    <mat-card class="chart-card compact" *ngIf="user()?.role === 'SELLER'">
+      <div class="card-header-with-badge">
+        <mat-card-title>Yearly Profit</mat-card-title>
+        <span class="badge-new">NEW</span>
+      </div>
+      <mat-card-content>
+        <div class="chart-container bar-chart compact">
+          <canvas *ngIf="hasYearlyData()" baseChart [data]="yearlyChartData()" [options]="chartOptions" [type]="'bar'"></canvas>
+          <div *ngIf="!hasYearlyData()" style="padding: 40px; text-align: center; color: #888;">
+            <p>No yearly profit data available.</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Order Status Chart (Seller Only) -->
+    <mat-card class="chart-card compact" *ngIf="user()?.role === 'SELLER'">
+      <div class="card-header-with-badge">
+        <mat-card-title>Orders Status</mat-card-title>
+        <span class="badge-new">NEW</span>
+      </div>
+      <mat-card-content>
+        <div class="chart-container compact">
+          <canvas *ngIf="hasOrderStatusData()" baseChart [data]="orderStatusChartData()" [options]="pieChartOptions" [type]="'doughnut'"></canvas>
+          <div *ngIf="!hasOrderStatusData()" style="padding: 40px; text-align: center; color: #888;">
+            <p>No orders status data available.</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
   </div>
 </div>

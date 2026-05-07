@@ -12,6 +12,7 @@ export interface User {
   role: Role;
   actif: boolean;
   dateCreation: string;
+  ville?: string;
 }
 
 export interface Address {

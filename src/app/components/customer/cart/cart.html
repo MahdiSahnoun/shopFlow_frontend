@@ -93,7 +93,7 @@
           <div class="summary-details">
             <div class="summary-row">
               <span class="label">Sous-total</span>
-              <span class="value">{{ getSubtotal() | currency }}</span>
+              <span class="value">{{ (getSubtotal() - discountAmount) | currency }}</span>
             </div>
             <div class="summary-row" *ngIf="discountAmount > 0" style="background-color: #f0f8ff; padding: 10px;">
               <span class="label text-success" style="color: #0d652d; font-weight: bold;">Réduction</span>

@@ -411,16 +411,19 @@ export class ApplyCouponComponent implements OnInit {
       this.productIds,
       this.categoryIds
     ).subscribe({
-      next: (response: CouponValidationResponse) => {
+      next: (response: any) => {
         this.loading = false;
         this.validationResponse = response;
 
-        if (response.isValid) {
-          this.showMessage('✓ ' + response.message, 'success');
+        // Check for both 'isValid' and 'valid'
+        const isValid = response.isValid || response.valid;
+
+        if (isValid) {
+          this.showMessage('✓ ' + (response.message || 'Coupon appliqué'), 'success');
           this.couponApplied$ = true;
           this.couponApplied.emit(response);
         } else {
-          this.showMessage('✗ ' + response.message, 'error');
+          this.showMessage('✗ ' + (response.message || 'Code invalide'), 'error');
           this.couponApplied$ = false;
         }
       },
@@ -461,14 +464,26 @@ export class ApplyCouponComponent implements OnInit {
    * Vérifie si le coupon est appliqué
    */
   isCouponApplied(): boolean {
-    return this.couponApplied$ && this.validationResponse?.isValid === true;
+    return this.couponApplied$ && (this.validationResponse?.isValid === true || (this.validationResponse as any)?.valid === true);
   }
 
   /**
    * Récupère le montant de réduction
    */
   getDiscountAmount(): number {
-    return this.validationResponse?.discountAmount || 0;
+    const val = this.validationResponse as any;
+    if (val && (val.isValid || val.valid)) {
+      if (val.coupon) {
+        const couponValue = Number(val.coupon.value) || 0;
+        if (val.coupon.discountType === 'PERCENTAGE') {
+          return (this.cartTotal * couponValue) / 100;
+        } else if (val.coupon.discountType === 'FIXED') {
+          return Math.min(couponValue, this.cartTotal);
+        }
+      }
+      return Number(val.discountAmount) || 0;
+    }
+    return 0;
   }
 
   /**

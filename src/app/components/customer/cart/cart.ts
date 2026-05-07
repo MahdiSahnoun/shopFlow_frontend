@@ -74,36 +74,46 @@ export class CartView implements OnInit {
         const validation = res.couponValidation;
         const cartResp = res.cart;
 
-        console.log('Validation object:', validation);
-        console.log('Cart object:', cartResp);
-
         // Update client cart with returned cart (keeps server-side totals if any)
         if (cartResp) {
           this.cart = cartResp;
-          console.log('Cart updated, total:', this.cart?.total);
         }
 
-        if (validation?.isValid) {
+        // Check for both 'isValid' and 'valid' due to possible Jackson serialization variations
+        const isValid = validation?.isValid || validation?.valid;
+
+        if (isValid) {
           const subtotal = this.getSubtotal();
           console.log('=== COUPON VALID ===');
-          console.log('Subtotal:', subtotal);
-          console.log('Validation response:', validation);
-          console.log('Coupon type:', validation.coupon?.discountType);
           
-          // Always use discountAmount from backend - it's already calculated
-          this.discountAmount = validation.discountAmount || 0;
-          console.log('Discount amount set to:', this.discountAmount);
-          console.log('Final total will be:', subtotal - this.discountAmount);
+          // Implement logic as requested: check if percentage or value
+          if (validation.coupon) {
+            const couponValue = Number(validation.coupon.value) || 0;
+            const discountType = validation.coupon.discountType;
 
-          this.appliedCoupon = validation.coupon;
+            if (discountType === 'PERCENTAGE') {
+              this.discountAmount = (subtotal * couponValue) / 100;
+              console.log(`Calculated Percentage Discount: (${subtotal} * ${couponValue}) / 100 = ${this.discountAmount}`);
+            } else if (discountType === 'FIXED') {
+              this.discountAmount = couponValue;
+              console.log(`Calculated Fixed Discount: ${this.discountAmount}`);
+            } else {
+              this.discountAmount = Number(validation.discountAmount) || 0;
+            }
+          } else {
+            this.discountAmount = Number(validation.discountAmount) || 0;
+          }
+
+          // Cap discount at subtotal
+          this.discountAmount = Math.min(this.discountAmount, subtotal);
+          
+          this.appliedCoupon = validation.coupon || { code: code }; // Ensure it's truthy
           this.couponMessage = validation.message || 'Coupon appliqué!';
 
           // Update cart total for display
           if (this.cart) {
             this.cart.total = Math.max(0, subtotal - this.discountAmount);
           }
-          
-          console.log('UI should now show discount:', this.discountAmount, 'Final total:', this.getTotal());
         } else {
           this.discountAmount = 0;
           this.appliedCoupon = null;
@@ -116,7 +126,6 @@ export class CartView implements OnInit {
         this.discountAmount = 0;
         this.appliedCoupon = null;
         this.couponMessage = err.error?.message || 'Erreur lors de la validation.';
-        console.error('Validation error:', err);
       }
     });
   }

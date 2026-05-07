@@ -15,6 +15,7 @@ import { User, Address } from '../../../models/models';
 
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { AddressDialog } from './address-dialog';
 
 @Component({
   selector: 'app-profile',
@@ -57,6 +58,32 @@ export class Profile implements OnInit {
     } else {
       this.loading = false;
     }
+  }
+
+  openAddressDialog(address?: Address) {
+    const dialogRef = this.dialog.open(AddressDialog, {
+      width: '520px',
+      data: { address: address ? { ...address } : null, userId: this.user?.id }
+    });
+
+    dialogRef.afterClosed().subscribe((result: any) => {
+      if (result && result.success) {
+        this.loadAddresses();
+        this.snackBar.open(result.message || 'Address saved', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  onEdit(address: Address) {
+    console.log('Editing address:', address);
+    this.snackBar.open('Opening address editor', 'Close', { duration: 1500 });
+    this.openAddressDialog(address);
+  }
+
+  onDelete(address: Address) {
+    console.log('Requested delete for address:', address);
+    this.snackBar.open('Confirm delete', 'Close', { duration: 1200 });
+    if (address.id) this.deleteAddress(address.id);
   }
 
   initForm() {

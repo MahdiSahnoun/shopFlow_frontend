@@ -19,8 +19,8 @@ export interface ConfirmDialogData {
   template: `
     <div class="confirm-shell">
       <div class="confirm-header">
-        <div class="confirm-icon">
-          <mat-icon>help_outline</mat-icon>
+        <div class="confirm-icon" [style.color]="data.color === 'warn' ? '#e11d48' : '#2D68C4'" [style.background]="data.color === 'warn' ? 'rgba(225, 29, 72, 0.1)' : 'rgba(45, 104, 196, 0.1)'">
+          <mat-icon>{{ data.color === 'warn' ? 'report_problem' : 'help_outline' }}</mat-icon>
         </div>
         <h2 mat-dialog-title>{{ data.title || 'Confirm Action' }}</h2>
       </div>
@@ -28,10 +28,13 @@ export interface ConfirmDialogData {
         {{ data.message || 'Are you sure you want to proceed?' }}
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-stroked-button color="primary" (click)="onCancel()">
+        <button mat-button (click)="onCancel()">
           {{ data.cancelText || 'Cancel' }}
         </button>
-        <button mat-raised-button class="confirm-btn" (click)="onConfirm()">
+        <button mat-raised-button 
+                [color]="data.color === 'warn' ? 'warn' : 'primary'"
+                [class.confirm-btn]="!data.color" 
+                (click)="onConfirm()">
           {{ data.confirmText || 'Confirm' }}
         </button>
       </mat-dialog-actions>

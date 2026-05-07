@@ -3,6 +3,7 @@ import { Injectable, inject, effect } from '@angular/core';
 import { Observable, map, BehaviorSubject, tap } from 'rxjs';
 import { Product, Category, Cart, Order, User, Address } from '../models/models';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 export interface PageResponse<T> {
   content: T[];
@@ -14,7 +15,7 @@ export interface PageResponse<T> {
 
 @Injectable({ providedIn: 'root' })
 export class AddressService {
-  private apiUrl = 'http://localhost:8082/api/addresses';
+  private apiUrl = `${environment.apiUrl}/addresses`;
   constructor(private http: HttpClient) {}
 
   getAddresses(customerId: number): Observable<Address[]> {
@@ -36,7 +37,7 @@ export class AddressService {
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
-  private apiUrl = 'http://localhost:8082/api/products';
+  private apiUrl = `${environment.apiUrl}/products`;
   constructor(private http: HttpClient) {}
   getProducts(): Observable<Product[]> { 
     return this.http.get<PageResponse<Product>>(this.apiUrl).pipe(
@@ -61,7 +62,7 @@ export class ProductService {
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
-  private apiUrl = 'http://localhost:8082/api/orders';
+  private apiUrl = `${environment.apiUrl}/orders`;
   constructor(private http: HttpClient) {}
   getOrders(): Observable<Order[]> { return this.http.get<Order[]>(this.apiUrl); }
   getMyOrders(customerId: number): Observable<Order[]> { 
@@ -110,7 +111,7 @@ export class OrderService {
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
-  private apiUrl = 'http://localhost:8082/api/cart';
+  private apiUrl = `${environment.apiUrl}/cart`;
   private cartItemCountSubject = new BehaviorSubject<number>(0);
   cartItemCount$ = this.cartItemCountSubject.asObservable();
   private authService = inject(AuthService);
@@ -190,7 +191,7 @@ export class CartService {
 
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
-  private apiUrl = 'http://localhost:8082/api/categories';
+  private apiUrl = `${environment.apiUrl}/categories`;
   constructor(private http: HttpClient) {}
   getCategories(): Observable<Category[]> { 
     return this.http.get<Category[]>(this.apiUrl); 
@@ -202,7 +203,7 @@ export class CategoryService {
 
 @Injectable({ providedIn: 'root' })
 export class CouponService {
-  private apiUrl = 'http://localhost:8082/api/coupons';
+  private apiUrl = `${environment.apiUrl}/coupons`;
   constructor(private http: HttpClient) {}
   getCoupons(): Observable<any[]> { 
     return this.http.get<any>(this.apiUrl).pipe(
@@ -220,7 +221,7 @@ export class CouponService {
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
-  private api = 'http://localhost:8082/api/dashboard';
+  private api = `${environment.apiUrl}/dashboard`;
   constructor(private http: HttpClient) {}
   getAdminStats(): Observable<any> { return this.http.get<any>(`${this.api}/admin`); }
   getSellerStats(sellerId: number): Observable<any> { return this.http.get<any>(`${this.api}/seller?sellerId=${sellerId}`); }

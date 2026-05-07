@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap, map } from 'rxjs';
 import { User } from '../models/models';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
-  private api = 'http://localhost:8082/api/users';
+  private api = `${environment.apiUrl}/users`;
   private http = inject(HttpClient);
   private authService = inject(AuthService);
 

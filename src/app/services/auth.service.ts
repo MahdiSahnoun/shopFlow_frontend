@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { AuthResponse, User, Role } from '../models/models';
 import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private api = 'http://localhost:8082/api/auth';
+  private api = `${environment.apiUrl}/auth`;
   currentUser = signal<User | null>(this.getUserFromStorage());
 
   constructor(private http: HttpClient, private router: Router) {}

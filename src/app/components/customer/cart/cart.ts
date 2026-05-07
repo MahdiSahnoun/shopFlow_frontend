@@ -223,7 +223,7 @@ export class CartView implements OnInit {
               name: item.productName,
               price: item.prixUnitaire,
               quantity: item.quantite
-            }))
+            })) || []
           };
 
           this.stripeService.createCheckoutSession(checkoutData).subscribe({
